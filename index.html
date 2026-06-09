@@ -1,0 +1,555 @@
+<!DOCTYPE html>
+<html lang="th" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Basic Prompt Engineering 2026 | Interactive Learning WebApp</title>
+  <meta name="description" content="Interactive WebApp สำหรับเรียน Basic Prompt Engineering 2026 พร้อม Prompt Lab, Quiz, Flashcards และ Progress Tracking" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Inter', 'Noto Sans Thai', 'ui-sans-serif', 'system-ui'] },
+          boxShadow: { glow: '0 0 45px rgba(59,130,246,.25)' }
+        }
+      }
+    }
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Noto+Sans+Thai:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <style>
+    body { font-family: 'Inter','Noto Sans Thai',sans-serif; }
+    .glass { background: rgba(255,255,255,.76); backdrop-filter: blur(18px); border: 1px solid rgba(255,255,255,.7); }
+    .dark .glass { background: rgba(15,23,42,.72); border-color: rgba(148,163,184,.16); }
+    .soft-grid {
+      background-image: linear-gradient(rgba(100,116,139,.08) 1px, transparent 1px), linear-gradient(90deg, rgba(100,116,139,.08) 1px, transparent 1px);
+      background-size: 32px 32px;
+    }
+    .card-hover { transition: transform .22s ease, box-shadow .22s ease; }
+    .card-hover:hover { transform: translateY(-4px); box-shadow: 0 20px 45px rgba(15,23,42,.12); }
+    .dark .card-hover:hover { box-shadow: 0 20px 45px rgba(0,0,0,.35); }
+    .tab-active { background: linear-gradient(135deg,#2563eb,#7c3aed); color: white; }
+    .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace; }
+    @media print {
+      .no-print { display:none !important; }
+      .print-card { break-inside: avoid; box-shadow:none!important; border:1px solid #ddd!important; }
+      body { background:white!important; color:#111827!important; }
+    }
+  </style>
+</head>
+<body class="min-h-screen bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 soft-grid">
+  <div class="fixed inset-0 -z-10 overflow-hidden">
+    <div class="absolute -top-28 -right-20 h-96 w-96 rounded-full bg-blue-500/20 blur-3xl"></div>
+    <div class="absolute top-80 -left-20 h-96 w-96 rounded-full bg-fuchsia-500/20 blur-3xl"></div>
+    <div class="absolute bottom-0 right-1/4 h-80 w-80 rounded-full bg-emerald-500/10 blur-3xl"></div>
+  </div>
+
+  <header class="sticky top-0 z-50 no-print border-b border-white/60 dark:border-slate-800/80 bg-white/70 dark:bg-slate-950/70 backdrop-blur-xl">
+    <div class="mx-auto max-w-7xl px-4 py-3 flex items-center justify-between gap-3">
+      <a href="#top" class="flex items-center gap-3">
+        <div class="h-10 w-10 rounded-2xl bg-gradient-to-br from-blue-600 to-violet-600 grid place-items-center text-white font-black shadow-glow">PE</div>
+        <div>
+          <div class="font-extrabold leading-tight">Prompt Engineering 2026</div>
+          <div class="text-xs text-slate-500 dark:text-slate-400">Interactive WebApp • Thai Edition</div>
+        </div>
+      </a>
+      <nav class="hidden lg:flex items-center gap-1 text-sm font-semibold">
+        <a href="#journey" class="px-3 py-2 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800">บทเรียน</a>
+        <a href="#lab" class="px-3 py-2 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800">Prompt Lab</a>
+        <a href="#quiz" class="px-3 py-2 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800">Quiz</a>
+        <a href="#cheatsheet" class="px-3 py-2 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800">Cheat Sheet</a>
+        <a href="#sources" class="px-3 py-2 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800">อ้างอิง</a>
+      </nav>
+      <div class="flex items-center gap-2">
+        <button id="themeBtn" class="rounded-xl px-3 py-2 border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 text-sm font-semibold">🌙</button>
+        <button onclick="window.print()" class="hidden sm:block rounded-xl px-3 py-2 bg-slate-900 text-white dark:bg-white dark:text-slate-900 text-sm font-bold">พิมพ์/บันทึก PDF</button>
+      </div>
+    </div>
+  </header>
+
+  <main id="top" class="mx-auto max-w-7xl px-4 pb-20">
+    <section class="pt-10 lg:pt-16 grid lg:grid-cols-[1.1fr_.9fr] gap-8 items-center">
+      <div>
+        <div class="inline-flex items-center gap-2 rounded-full border border-blue-200 dark:border-blue-800 bg-blue-50 dark:bg-blue-950/40 px-4 py-2 text-sm font-bold text-blue-700 dark:text-blue-300 mb-5">
+          <span class="h-2 w-2 rounded-full bg-emerald-500 animate-pulse"></span>
+          Based on CBTU Basic Prompt Engineering (2026)
+        </div>
+        <h1 class="text-4xl sm:text-5xl lg:text-6xl font-black tracking-tight leading-[1.05]">
+          เรียน Prompt Engineering แบบ
+          <span class="bg-gradient-to-r from-blue-600 via-violet-600 to-fuchsia-600 bg-clip-text text-transparent">ลงมือทำจริง</span>
+        </h1>
+        <p class="mt-5 text-lg text-slate-600 dark:text-slate-300 leading-8">
+          เว็บเรียนรู้แบบ Interactive สำหรับปูพื้นฐาน AI/LLM, เข้าใจข้อจำกัดของโมเดล, ฝึกเขียน Prompt ด้วยสูตร RTCFE, ทดลอง Prompt Lab, ทำ Quiz และสร้าง Prompt Template ใช้งานจริงในงานเอกสาร งานวิจัย งานคลินิก และงานบริหาร
+        </p>
+        <div class="mt-7 flex flex-col sm:flex-row gap-3">
+          <a href="#journey" class="inline-flex justify-center items-center rounded-2xl bg-gradient-to-r from-blue-600 to-violet-600 px-6 py-3 text-white font-extrabold shadow-glow hover:opacity-95">เริ่มเรียนตอนนี้</a>
+          <a href="#lab" class="inline-flex justify-center items-center rounded-2xl border border-slate-200 dark:border-slate-700 px-6 py-3 font-extrabold hover:bg-white dark:hover:bg-slate-900">เปิด Prompt Lab</a>
+        </div>
+        <div class="mt-8 grid grid-cols-2 sm:grid-cols-4 gap-3">
+          <div class="glass rounded-2xl p-4 print-card"><div class="text-2xl font-black">4</div><div class="text-xs text-slate-500">Modules</div></div>
+          <div class="glass rounded-2xl p-4 print-card"><div class="text-2xl font-black">8</div><div class="text-xs text-slate-500">Quiz</div></div>
+          <div class="glass rounded-2xl p-4 print-card"><div class="text-2xl font-black">5</div><div class="text-xs text-slate-500">Prompt Labs</div></div>
+          <div class="glass rounded-2xl p-4 print-card"><div class="text-2xl font-black">100%</div><div class="text-xs text-slate-500">Static HTML</div></div>
+        </div>
+      </div>
+      <aside class="glass rounded-[2rem] p-5 lg:p-6 shadow-glow print-card">
+        <div class="rounded-[1.5rem] bg-gradient-to-br from-slate-900 to-blue-950 text-white p-6 relative overflow-hidden">
+          <div class="absolute -right-14 -top-14 h-44 w-44 rounded-full bg-blue-400/20"></div>
+          <div class="absolute -left-10 bottom-0 h-36 w-36 rounded-full bg-fuchsia-400/20"></div>
+          <div class="relative">
+            <p class="text-blue-200 font-bold text-sm">Learning Dashboard</p>
+            <h2 class="mt-2 text-2xl font-black">ความคืบหน้าของคุณ</h2>
+            <div class="mt-6">
+              <div class="flex justify-between text-sm font-semibold mb-2"><span>Progress</span><span id="progressText">0%</span></div>
+              <div class="h-4 rounded-full bg-white/15 overflow-hidden">
+                <div id="progressBar" class="h-full rounded-full bg-gradient-to-r from-emerald-300 to-cyan-300 transition-all duration-500" style="width:0%"></div>
+              </div>
+            </div>
+            <div class="mt-6 grid grid-cols-2 gap-3">
+              <div class="rounded-2xl bg-white/10 p-4"><div class="text-3xl font-black" id="doneCount">0</div><div class="text-xs text-blue-100">tasks done</div></div>
+              <div class="rounded-2xl bg-white/10 p-4"><div class="text-3xl font-black" id="scoreBox">0</div><div class="text-xs text-blue-100">quiz score</div></div>
+            </div>
+          </div>
+        </div>
+        <div class="mt-5 grid sm:grid-cols-2 gap-3 text-sm">
+          <button id="resetBtn" class="rounded-2xl border border-slate-200 dark:border-slate-700 px-4 py-3 font-bold hover:bg-slate-100 dark:hover:bg-slate-800">รีเซ็ตความคืบหน้า</button>
+          <button id="exportBtn" class="rounded-2xl bg-emerald-600 text-white px-4 py-3 font-bold hover:bg-emerald-700">Export แผนเรียน</button>
+        </div>
+      </aside>
+    </section>
+
+    <section class="mt-12 glass rounded-[2rem] p-5 lg:p-7 print-card">
+      <div class="grid lg:grid-cols-[.7fr_1.3fr] gap-6 items-start">
+        <div>
+          <p class="text-sm font-extrabold text-blue-600 dark:text-blue-300">COURSE SNAPSHOT</p>
+          <h2 class="text-2xl font-black mt-2">สิ่งที่คอร์สต้นทางเน้น</h2>
+          <p class="mt-3 text-slate-600 dark:text-slate-300 leading-7">คอร์สต้นทางเป็น Online Learning สำหรับผู้เริ่มต้น เน้นใช้ Prompt Engineering เพื่อทำงานกับ ChatGPT/Gemini, สร้างเอกสาร วิเคราะห์ภาพ/ตาราง สรุปข้อมูล และใช้งานอย่างปลอดภัย</p>
+        </div>
+        <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-3">
+          <div class="rounded-2xl bg-white dark:bg-slate-900 p-4 border border-slate-100 dark:border-slate-800"><div class="font-black">AI & LLM Core</div><p class="text-sm text-slate-500 mt-1">พื้นฐาน AI, LLM, NLP</p></div>
+          <div class="rounded-2xl bg-white dark:bg-slate-900 p-4 border border-slate-100 dark:border-slate-800"><div class="font-black">Prompt Techniques</div><p class="text-sm text-slate-500 mt-1">เขียนคำสั่งให้ชัดและวัดผลได้</p></div>
+          <div class="rounded-2xl bg-white dark:bg-slate-900 p-4 border border-slate-100 dark:border-slate-800"><div class="font-black">ChatGPT & Gemini</div><p class="text-sm text-slate-500 mt-1">ประยุกต์กับงานจริง</p></div>
+          <div class="rounded-2xl bg-white dark:bg-slate-900 p-4 border border-slate-100 dark:border-slate-800"><div class="font-black">Documents & Visuals</div><p class="text-sm text-slate-500 mt-1">เอกสาร ภาพ ตาราง สรุปข้อมูล</p></div>
+          <div class="rounded-2xl bg-white dark:bg-slate-900 p-4 border border-slate-100 dark:border-slate-800"><div class="font-black">Safety</div><p class="text-sm text-slate-500 mt-1">รู้ข้อจำกัดและตรวจสอบคำตอบ</p></div>
+          <div class="rounded-2xl bg-white dark:bg-slate-900 p-4 border border-slate-100 dark:border-slate-800"><div class="font-black">Certificate Track</div><p class="text-sm text-slate-500 mt-1">วิดีโอ + แบบฝึก + Quiz</p></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="journey" class="mt-14">
+      <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-4 mb-6">
+        <div>
+          <p class="text-sm font-extrabold text-violet-600 dark:text-violet-300">LEARNING JOURNEY</p>
+          <h2 class="text-3xl font-black mt-1">เรียนทีละบทแบบ Microlearning</h2>
+          <p class="text-slate-600 dark:text-slate-300 mt-2">เลือกบทเรียนด้านล่าง อ่านสรุป ทำ Lab แล้วติ๊ก Checklist เพื่อสะสม progress</p>
+        </div>
+        <div class="no-print flex gap-2 overflow-x-auto" id="moduleTabs"></div>
+      </div>
+      <div id="moduleView" class="glass rounded-[2rem] p-5 lg:p-7 print-card"></div>
+    </section>
+
+    <section id="lab" class="mt-14 grid lg:grid-cols-[1fr_.9fr] gap-6">
+      <div class="glass rounded-[2rem] p-5 lg:p-7 print-card">
+        <p class="text-sm font-extrabold text-blue-600 dark:text-blue-300">PROMPT BUILDER</p>
+        <h2 class="text-3xl font-black mt-1">สร้าง Prompt ด้วยสูตร RTCFE</h2>
+        <p class="text-slate-600 dark:text-slate-300 mt-2">กรอกข้อมูลแต่ละช่อง ระบบจะรวมเป็น Prompt ที่นำไปใช้กับ ChatGPT หรือ Gemini ได้ทันที</p>
+        <div class="mt-6 grid gap-4">
+          <label class="block"><span class="font-bold">Role — ให้ AI สวมบทบาทเป็นใคร?</span><input id="roleInput" class="mt-2 w-full rounded-2xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 px-4 py-3" placeholder="เช่น อาจารย์แพทย์ / นักวิจัย Q1 / Business analyst"></label>
+          <label class="block"><span class="font-bold">Task — ต้องการให้ทำอะไร?</span><input id="taskInput" class="mt-2 w-full rounded-2xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 px-4 py-3" placeholder="เช่น สรุปบทเรียน / วิเคราะห์ตาราง / สร้างแผนสอน"></label>
+          <label class="block"><span class="font-bold">Context — บริบทสำคัญคืออะไร?</span><textarea id="contextInput" rows="3" class="mt-2 w-full rounded-2xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 px-4 py-3" placeholder="เช่น ผู้เรียนเป็นแพทย์ใช้ทุน ต้องการภาษาไทย เข้าใจง่าย"></textarea></label>
+          <label class="block"><span class="font-bold">Format — อยากได้คำตอบรูปแบบใด?</span><input id="formatInput" class="mt-2 w-full rounded-2xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 px-4 py-3" placeholder="เช่น ตาราง 4 คอลัมน์ / bullet / checklist / JSON"></label>
+          <label class="block"><span class="font-bold">Evaluation — คำตอบที่ดีต้องผ่านเกณฑ์ใด?</span><input id="evalInput" class="mt-2 w-full rounded-2xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 px-4 py-3" placeholder="เช่น ต้องมีตัวอย่างจริง ตรวจสอบความเสี่ยง ไม่เดาข้อมูล"></label>
+        </div>
+      </div>
+      <div class="glass rounded-[2rem] p-5 lg:p-7 print-card">
+        <div class="flex items-center justify-between gap-3">
+          <div>
+            <p class="text-sm font-extrabold text-emerald-600 dark:text-emerald-300">OUTPUT</p>
+            <h3 class="text-2xl font-black mt-1">Prompt ที่สร้างได้</h3>
+          </div>
+          <button id="copyPromptBtn" class="no-print rounded-xl bg-slate-900 text-white dark:bg-white dark:text-slate-900 px-4 py-2 font-bold text-sm">Copy</button>
+        </div>
+        <pre id="promptOutput" class="mt-5 whitespace-pre-wrap rounded-2xl bg-slate-950 text-slate-100 p-5 text-sm leading-7 overflow-auto min-h-[360px] mono"></pre>
+        <div class="mt-4 p-4 rounded-2xl bg-amber-50 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-900 text-sm leading-7">
+          <b>Rubric:</b> Prompt ที่ดีควรมีบทบาทชัด, งานเฉพาะเจาะจง, บริบทพอ, รูปแบบวัดได้, และมีเกณฑ์ตรวจคุณภาพ โดยเฉพาะงานสำคัญควรเพิ่ม “ห้ามเดา / ระบุความไม่แน่ใจ / ตรวจสอบแหล่งข้อมูล”
+        </div>
+      </div>
+    </section>
+
+    <section class="mt-14 glass rounded-[2rem] p-5 lg:p-7 print-card">
+      <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-4 mb-6">
+        <div>
+          <p class="text-sm font-extrabold text-orange-600 dark:text-orange-300">EXAMPLE TRANSFORMER</p>
+          <h2 class="text-3xl font-black mt-1">ตัวอย่าง Prompt ก่อน–หลัง</h2>
+          <p class="text-slate-600 dark:text-slate-300 mt-2">ดูวิธีเปลี่ยนคำสั่งกว้าง ๆ ให้กลายเป็นคำสั่งที่ใช้งานได้จริง</p>
+        </div>
+        <div id="exampleTabs" class="no-print flex gap-2 overflow-x-auto"></div>
+      </div>
+      <div id="exampleView"></div>
+    </section>
+
+    <section id="quiz" class="mt-14 grid lg:grid-cols-[.8fr_1.2fr] gap-6">
+      <div class="glass rounded-[2rem] p-5 lg:p-7 print-card">
+        <p class="text-sm font-extrabold text-fuchsia-600 dark:text-fuchsia-300">QUIZ</p>
+        <h2 class="text-3xl font-black mt-1">Post-test จำลอง</h2>
+        <p class="text-slate-600 dark:text-slate-300 mt-2 leading-7">ตอบคำถาม 8 ข้อเพื่อทบทวนความเข้าใจ ระบบจะเฉลยทันทีและบันทึกคะแนนไว้ในเครื่อง</p>
+        <div class="mt-6 rounded-2xl bg-white dark:bg-slate-900 border border-slate-100 dark:border-slate-800 p-5">
+          <div class="text-5xl font-black" id="quizScoreText">0/8</div>
+          <div class="text-sm text-slate-500 mt-1">คะแนนล่าสุด</div>
+          <button id="resetQuizBtn" class="mt-4 rounded-xl px-4 py-2 bg-fuchsia-600 text-white font-bold">ทำใหม่</button>
+        </div>
+      </div>
+      <div id="quizBox" class="glass rounded-[2rem] p-5 lg:p-7 print-card"></div>
+    </section>
+
+    <section class="mt-14 grid lg:grid-cols-2 gap-6">
+      <div class="glass rounded-[2rem] p-5 lg:p-7 print-card">
+        <p class="text-sm font-extrabold text-cyan-600 dark:text-cyan-300">FLASHCARDS</p>
+        <h2 class="text-3xl font-black mt-1">จำศัพท์สำคัญ</h2>
+        <div id="flashcard" class="mt-6 rounded-[1.5rem] min-h-[260px] bg-gradient-to-br from-slate-900 to-blue-950 text-white p-8 flex flex-col justify-between cursor-pointer select-none">
+          <div class="text-sm text-blue-200 font-bold">แตะการ์ดเพื่อพลิก</div>
+          <div id="cardText" class="text-3xl font-black text-center"></div>
+          <div class="text-center text-sm text-blue-200" id="cardIndex"></div>
+        </div>
+        <div class="no-print mt-4 flex gap-3">
+          <button id="prevCard" class="rounded-xl border border-slate-200 dark:border-slate-700 px-4 py-2 font-bold">ก่อนหน้า</button>
+          <button id="nextCard" class="rounded-xl bg-cyan-600 text-white px-4 py-2 font-bold">ถัดไป</button>
+        </div>
+      </div>
+      <div id="cheatsheet" class="glass rounded-[2rem] p-5 lg:p-7 print-card">
+        <p class="text-sm font-extrabold text-emerald-600 dark:text-emerald-300">CHEAT SHEET</p>
+        <h2 class="text-3xl font-black mt-1">Prompt Patterns ใช้บ่อย</h2>
+        <div class="mt-5 space-y-3 text-sm leading-7">
+          <div class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-100 dark:border-slate-800 p-4">
+            <b>1) Clarify first</b><br>“ก่อนตอบ ถ้าข้อมูลไม่พอ ให้ถามคำถามที่จำเป็นไม่เกิน 3 ข้อ”
+          </div>
+          <div class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-100 dark:border-slate-800 p-4">
+            <b>2) Compare options</b><br>“เปรียบเทียบตัวเลือก A/B/C ด้วยเกณฑ์ ราคา เวลา ความเสี่ยง ผลลัพธ์ และข้อเสนอแนะ”
+          </div>
+          <div class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-100 dark:border-slate-800 p-4">
+            <b>3) Reviewer mode</b><br>“ตรวจคำตอบนี้ในฐานะ reviewer หา blind spot, assumption, missing evidence และข้อควรแก้”
+          </div>
+          <div class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-100 dark:border-slate-800 p-4">
+            <b>4) Teaching mode</b><br>“สอนหัวข้อนี้แบบ step-by-step พร้อม quiz และเฉลย โดยใช้ตัวอย่างจากงานจริง”
+          </div>
+          <div class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-100 dark:border-slate-800 p-4">
+            <b>5) Output schema</b><br>“ตอบในรูปแบบ JSON/table/checklist ตาม schema นี้เท่านั้น”
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="sources" class="mt-14 glass rounded-[2rem] p-5 lg:p-7 print-card">
+      <p class="text-sm font-extrabold text-slate-600 dark:text-slate-300">REFERENCES</p>
+      <h2 class="text-3xl font-black mt-1">แหล่งอ้างอิงและแนวคิดที่ใช้สร้างเว็บนี้</h2>
+      <div id="sourceList" class="mt-6 grid md:grid-cols-2 gap-4"></div>
+      <div class="mt-6 rounded-2xl bg-red-50 dark:bg-red-950/30 border border-red-200 dark:border-red-900 p-4 text-sm leading-7">
+        <b>ข้อควรระวัง:</b> การใช้ AI กับข้อมูลสำคัญ เช่น การแพทย์ กฎหมาย การเงิน หรือข้อมูลส่วนบุคคล ต้องตรวจสอบจากแหล่งที่เชื่อถือได้เสมอ และไม่ควรส่งข้อมูลอ่อนไหวเข้าเครื่องมือ AI หากไม่ได้รับอนุญาตหรือไม่มีมาตรการคุ้มครองข้อมูล
+      </div>
+    </section>
+  </main>
+
+  <footer class="no-print border-t border-slate-200 dark:border-slate-800 py-8">
+    <div class="mx-auto max-w-7xl px-4 flex flex-col md:flex-row justify-between gap-4 text-sm text-slate-500">
+      <div>Basic Prompt Engineering 2026 Interactive WebApp • Static HTML + Tailwind + JavaScript</div>
+      <div>Deploy target: GitHub Pages / Netlify / Vercel Static</div>
+    </div>
+  </footer>
+
+<script>
+const APP = {"modules": [{"id": "m1", "title": "บทที่ 1: พื้นฐาน AI และ LLM", "subtitle": "เข้าใจว่า AI คิดอย่างไร ก่อนสั่งงาน", "duration": "ประมาณ 15 นาที", "level": "Beginner", "color": "from-sky-500 to-cyan-400", "objectives": ["แยกความแตกต่างระหว่าง AI, Generative AI, LLM และ Chatbot", "เข้าใจแนวคิด token, context window, pattern prediction และ multimodal input", "รู้ว่า LLM เหมาะกับงานใด และไม่เหมาะกับงานใด"], "lessons": [{"heading": "AI ไม่ใช่ Search Engine แต่เป็นผู้ช่วยสร้างคำตอบ", "body": "LLM สร้างคำตอบจากรูปแบบภาษาและบริบทที่เราให้ ไม่ได้หมายความว่าคำตอบถูกเสมอ ดังนั้น Prompt ที่ดีต้องให้เป้าหมาย บริบท ข้อจำกัด และรูปแบบผลลัพธ์ชัดเจน", "example": "ไม่ดี: สรุปเรื่อง AI\nดีขึ้น: สรุปแนวคิด AI สำหรับบุคลากรโรงพยาบาลชุมชน 120 เตียง เป็น 5 bullet พร้อมตัวอย่างใช้ในงานเอกสาร"}, {"heading": "Mental Model: AI = เด็กฝึกงานเก่งมาก แต่ต้องบรีฟงานชัด", "body": "ถ้าเราสั่งกว้าง AI จะเดาทิศทางเอง ถ้าเราสั่งแบบมี role, task, context, constraint และ output format คำตอบจะใกล้เป้าหมายมากขึ้น", "example": "คุณคือผู้ช่วยวิจัย ช่วยตรวจบทคัดย่อภาษาอังกฤษ โดยเน้น grammar, clarity, journal tone และเสนอ revision แบบตาราง"}, {"heading": "งานที่เหมาะกับ LLM", "body": "ร่างเอกสาร สรุปข้อมูล เปรียบเทียบแนวคิด สร้าง checklist แปลงรูปแบบข้อมูล ช่วยคิดคำถาม วิเคราะห์ข้อความ และช่วยเรียนรู้แบบ Socratic tutor", "example": "ช่วยเปลี่ยนแนวทาง ANC เป็น checklist 1 หน้า สำหรับพยาบาลคัดกรองความเสี่ยงสูง"}], "lab": {"title": "Lab 1: แปลงคำสั่งกว้างให้เป็น Prompt ที่ใช้ได้จริง", "challenge": "เริ่มจากคำสั่ง: “ช่วยสรุปบทความนี้” แล้วปรับให้มี เป้าหมาย + ผู้รับสาร + รูปแบบ + ข้อจำกัด", "starter": "ช่วยสรุปบทความนี้สำหรับ [ผู้รับสาร] โดยเน้น [ประเด็นสำคัญ] ให้อยู่ในรูปแบบ [ตาราง/หัวข้อ/แผนปฏิบัติ] ความยาวไม่เกิน [จำนวนคำ] และระบุส่วนที่ควรตรวจสอบแหล่งอ้างอิงเพิ่ม"}, "checklist": ["ระบุผู้รับสารแล้ว", "ระบุวัตถุประสงค์ของคำตอบแล้ว", "ระบุรูปแบบผลลัพธ์แล้ว", "ระบุข้อจำกัด เช่น ความยาว ภาษา โทน หรือเกณฑ์ประเมินแล้ว"]}, {"id": "m2", "title": "บทที่ 2: LLM ข้อจำกัดและการแก้ไข", "subtitle": "ลด hallucination เพิ่มความน่าเชื่อถือ", "duration": "ประมาณ 25 นาที", "level": "Beginner–Intermediate", "color": "from-violet-500 to-fuchsia-500", "objectives": ["รู้จักข้อจำกัด เช่น hallucination, outdated knowledge, bias, context loss", "ใช้เทคนิคตรวจสอบคำตอบ เช่น ask for assumptions, cite sources, uncertainty marking", "ออกแบบ Prompt ที่บังคับให้ AI แยกข้อเท็จจริง/ข้อสันนิษฐาน/ข้อควรตรวจสอบ"], "lessons": [{"heading": "Hallucination เกิดเมื่อ AI เติมช่องว่างเอง", "body": "ถ้าบริบทไม่พอ AI อาจตอบแบบฟังดูมั่นใจเกินจริง วิธีลดความเสี่ยงคือให้ข้อมูลต้นทาง ให้ AI ระบุสมมติฐาน และขอให้บอกเมื่อไม่แน่ใจ", "example": "ใช้คำสั่ง: ถ้าไม่มีข้อมูลเพียงพอ ให้ตอบว่า “ยังสรุปไม่ได้” และระบุข้อมูลที่ต้องการเพิ่ม"}, {"heading": "Memory และ Context ไม่ใช่ฐานข้อมูลถาวรของความจริง", "body": "AI อาจจำบริบทบางส่วนในบทสนทนาได้ แต่เอกสารยาวหรือหลายรอบสนทนาอาจหลุดบริบท ควรสรุปข้อกำหนดสำคัญไว้ใน Prompt ซ้ำเมื่อเป็นงานสำคัญ", "example": "บริบทสำคัญ: ผู้ใช้งานคือแพทย์เวชปฏิบัติ ต้องการภาษาง่ายสำหรับคนไข้ไทย ไม่เกิน ม.6"}, {"heading": "Verification Prompt", "body": "หลังได้คำตอบ ให้ถาม AI รอบสองเพื่อประเมินคุณภาพ เช่น จุดอ่อน ความเสี่ยง ข้อความที่ควรตรวจสอบ และสิ่งที่ยังไม่ได้ตอบ", "example": "ตรวจคำตอบข้างต้นในฐานะ reviewer: มีจุดใดที่อาจผิด ล้าสมัย อ้างอิงไม่พอ หรือเสี่ยงต่อความเข้าใจผิด"}], "lab": {"title": "Lab 2: สร้าง Prompt ป้องกันคำตอบมั่ว", "challenge": "ออกแบบ Prompt สำหรับงานข้อมูลสำคัญ เช่น การแพทย์ กฎหมาย การเงิน หรือข้อมูลนโยบาย โดยบังคับให้ AI แสดงระดับความมั่นใจ", "starter": "ตอบคำถามต่อไปนี้โดยแบ่งเป็น 4 ส่วน: 1) คำตอบหลัก 2) เหตุผล 3) สิ่งที่ไม่แน่ใจ/ต้องตรวจสอบ 4) แหล่งข้อมูลหรือ keyword ที่ควรค้นเพิ่ม ห้ามเดา หากข้อมูลไม่พอให้บอกตรง ๆ"}, "checklist": ["มีคำสั่งห้ามเดา", "ขอให้แยก fact / assumption / recommendation", "ขอให้ระบุ uncertainty", "มีขั้นตอนตรวจทานคำตอบ"]}, {"id": "m3", "title": "บทที่ 3: เทคนิคการเขียน Prompt", "subtitle": "สูตร Prompt ที่สั่งแล้วได้งานจริง", "duration": "ประมาณ 35 นาที", "level": "Intermediate", "color": "from-amber-500 to-orange-500", "objectives": ["ใช้สูตร R-T-C-F-E: Role, Task, Context, Format, Evaluation", "ใช้ delimiter, few-shot example, output schema และ stepwise refinement", "สร้าง prompt สำหรับงานเอกสาร ตาราง ภาพ สรุปข้อมูล และการเรียนรู้"], "lessons": [{"heading": "สูตร RTCFE", "body": "Prompt ที่ดีควรมี Role ผู้ช่วย, Task งานที่ต้องทำ, Context ข้อมูลพื้นหลัง, Format รูปแบบผลลัพธ์ และ Evaluation เกณฑ์ประเมินคุณภาพ", "example": "Role: คุณคืออาจารย์แพทย์\nTask: ออกแบบบทเรียน\nContext: ผู้เรียนเป็น resident ปี 1\nFormat: ตาราง 4 คอลัมน์\nEvaluation: ต้องมี case-based learning"}, {"heading": "Delimiter ช่วยแยกข้อมูลออกจากคำสั่ง", "body": "เมื่อมีข้อความต้นฉบับยาว ให้ใช้เครื่องหมายคั่น เช่น ``` หรือ <document>...</document> เพื่อให้ AI เข้าใจว่าตรงไหนคือข้อมูลและตรงไหนคือคำสั่ง", "example": "สรุปข้อความใน <article>...</article> เท่านั้น ห้ามใช้ข้อมูลนอกบทความ"}, {"heading": "Few-shot = ให้ตัวอย่างคำตอบที่ต้องการ", "body": "ถ้าต้องการโทนหรือรูปแบบเฉพาะ ให้ตัวอย่าง 1–3 ตัวอย่างก่อน แล้วให้ AI ทำตามรูปแบบนั้น", "example": "ตัวอย่าง format:\nปัญหา: ...\nสาเหตุ: ...\nทางแก้ 3 ข้อ: ...\nตอนนี้ให้วิเคราะห์เคสใหม่ตาม format เดิม"}, {"heading": "Prompt Chaining", "body": "งานใหญ่ไม่ควรสั่งครั้งเดียว ให้แยกเป็นลำดับ: วิเคราะห์ → วางโครง → สร้างเนื้อหา → ตรวจคุณภาพ → ปรับภาษา", "example": "ขั้นที่ 1 วิเคราะห์ผู้เรียนก่อน ยังไม่ต้องเขียนเนื้อหา เมื่อวิเคราะห์เสร็จให้เสนอ outline"}], "lab": {"title": "Lab 3: Prompt Builder", "challenge": "ใช้ตัวสร้าง Prompt ในหน้าเว็บ ใส่ Role, Task, Context, Format และ Evaluation แล้วคัดลอกไปทดลองใน ChatGPT/Gemini", "starter": "คุณคือ [Role]\nงานของคุณคือ [Task]\nบริบทคือ [Context]\nโปรดตอบในรูปแบบ [Format]\nเกณฑ์คุณภาพคือ [Evaluation]\nก่อนตอบให้ถามตัวเองว่ามีข้อมูลพอหรือไม่ ถ้าไม่พอให้ระบุสิ่งที่ต้องการเพิ่ม"}, "checklist": ["มี Role ที่ตรงกับงาน", "Task ไม่กว้างเกินไป", "Context เพียงพอ", "Format วัดผลได้", "มีเกณฑ์ตรวจคุณภาพ"]}, {"id": "m4", "title": "บทที่ 4: เทคนิคการใช้งาน Gemini AI", "subtitle": "ใช้งานกับ Gmail, Calendar, YouTube, Canvas และ Deep Research", "duration": "ประมาณ 35 นาที", "level": "Applied", "color": "from-emerald-500 to-teal-400", "objectives": ["เขียน Prompt สำหรับ Workspace/Gemini ให้ชัดเจนและเป็นธรรมชาติ", "ประยุกต์กับ email, calendar, YouTube transcript, image และ document", "วาง workflow ใช้ AI ในงานประจำวันอย่างปลอดภัย"], "lessons": [{"heading": "Gemini/Workspace: ใช้บริบทงานจริง", "body": "เมื่อใช้ Gemini กับงานเอกสาร อีเมล หรือปฏิทิน ควรระบุบทบาท ผู้รับสาร deadline ข้อจำกัด และรูปแบบที่ต้องการอย่างชัดเจน", "example": "ช่วยร่างอีเมลติดตามงานประชุม HA ให้โทนสุภาพ กระชับ มี bullet action items และ deadline"}, {"heading": "Calendar Prompt", "body": "สั่งงานปฏิทินควรระบุชื่อกิจกรรม วันเวลา ระยะเวลา ผู้เข้าร่วม สถานที่/Meet และ reminder", "example": "สร้างกำหนดการอบรม Prompt Engineering 2 ชั่วโมง แบ่งเป็น 4 session พร้อมพัก 10 นาที และรายการสิ่งที่ต้องเตรียม"}, {"heading": "YouTube/เอกสาร/ภาพ", "body": "เมื่อนำ transcript เอกสาร หรือภาพมาให้ AI วิเคราะห์ ให้บอกหน้าที่ชัด เช่น สรุป Key takeaways, ทำ checklist, สร้าง quiz, หรือหา action items", "example": "จาก transcript นี้ สรุปเป็น 1) executive summary 2) concept map 3) 10 คำถาม quiz 4) checklist ใช้งานจริง"}, {"heading": "Canvas / App Creation Prompt", "body": "ถ้าจะให้ AI สร้าง Application ควรบอก user persona, feature, data fields, UI style, validation, export, security และ deploy target", "example": "สร้าง single-page web app สำหรับฝึก Prompt Engineering ด้วย Tailwind CDN มี module, quiz, prompt lab, localStorage และ responsive design"}], "lab": {"title": "Lab 4: AI Workflow Designer", "challenge": "ออกแบบ workflow 1 งานที่ทำซ้ำบ่อย เช่น สรุปประชุม สร้างเอกสารคนไข้ วิเคราะห์ตาราง KPI หรือวางแผนสอน", "starter": "ฉันต้องการทำ workflow สำหรับ [งาน] ผู้ใช้คือ [ใคร] input คือ [ข้อมูลเข้า] output คือ [ผลลัพธ์] ขั้นตอนควรเป็น [ลำดับงาน] มีข้อควรระวังเรื่อง [privacy/accuracy/copyright] ช่วยออกแบบ prompt chain และ template ที่ใช้ซ้ำได้"}, "checklist": ["กำหนด input/output ชัด", "แยกขั้นตอนเป็น chain", "มีขั้นตรวจความถูกต้อง", "คำนึงถึง privacy และข้อมูลอ่อนไหว", "มี template ใช้ซ้ำ"]}], "quiz": [{"q": "Prompt ที่ดีควรเริ่มจากอะไรเป็นอันดับแรก?", "choices": ["คำสั่งยาวที่สุดเท่าที่ทำได้", "เป้าหมายและบริบทของงาน", "ให้ AI เดาเองเพื่อความสร้างสรรค์", "ใส่ emoji เยอะ ๆ"], "answer": 1, "explain": "เป้าหมายและบริบทช่วยให้โมเดลเข้าใจงาน ลดการเดา และได้คำตอบตรงความต้องการ"}, {"q": "ข้อใดคือวิธีลด hallucination ที่เหมาะสม?", "choices": ["ขอให้ตอบแบบมั่นใจเสมอ", "ห้ามใช้บริบท", "ขอให้ระบุสิ่งที่ไม่แน่ใจและข้อมูลที่ต้องตรวจสอบ", "ใช้ prompt สั้นที่สุด"], "answer": 2, "explain": "การบังคับให้แยกความไม่แน่ใจและจุดที่ต้องตรวจสอบช่วยลดความเสี่ยงของคำตอบเกินจริง"}, {"q": "Delimiter เช่น ``` หรือ <document> มีประโยชน์อย่างไร?", "choices": ["ทำให้ข้อความดูสวยขึ้นเท่านั้น", "ช่วยแยกคำสั่งกับข้อมูลต้นทาง", "ทำให้ AI ตอบเร็วขึ้นเสมอ", "ใช้แทนการตรวจสอบข้อมูลได้"], "answer": 1, "explain": "Delimiter ทำให้ AI เห็นขอบเขตชัดว่าข้อมูลต้นทางอยู่ตรงไหน และคำสั่งอยู่ตรงไหน"}, {"q": "Few-shot prompting คืออะไร?", "choices": ["การถาม AI หลายครั้งแบบสุ่ม", "การให้ตัวอย่างรูปแบบคำตอบก่อนให้ทำงานจริง", "การใช้ prompt หนึ่งคำ", "การปิด memory"], "answer": 1, "explain": "Few-shot คือการให้ตัวอย่าง 1–3 ตัวอย่างเพื่อให้ AI เลียนแบบ pattern, tone หรือ format"}, {"q": "Prompt Chaining เหมาะกับงานแบบใด?", "choices": ["งานใหญ่หลายขั้นตอน", "งานที่ไม่ต้องการความแม่นยำ", "งานที่ไม่มีบริบท", "งานคำนวณ 1+1"], "answer": 0, "explain": "งานใหญ่ควรแตกเป็นหลาย prompt เช่น วิเคราะห์ → outline → เขียน → review → revise"}, {"q": "เมื่อต้องใช้ AI กับข้อมูลการแพทย์ ควรเพิ่มคำสั่งใด?", "choices": ["ตอบให้สั้นที่สุด ห้ามบอกข้อจำกัด", "แยกคำตอบหลัก ข้อควรระวัง และข้อมูลที่ควรตรวจสอบ", "ไม่ต้องตรวจแหล่งข้อมูล", "ให้ใช้ข้อมูลจากความจำเท่านั้น"], "answer": 1, "explain": "งาน high-stakes ต้องมีข้อควรระวัง ระดับความมั่นใจ และการตรวจสอบแหล่งข้อมูล"}, {"q": "สูตร RTCFE ประกอบด้วยอะไร?", "choices": ["Role, Task, Context, Format, Evaluation", "Read, Type, Copy, Finish, Export", "Risk, Time, Cost, File, Email", "Run, Test, Check, Fix, End"], "answer": 0, "explain": "RTCFE เป็นสูตรสั้น ๆ สำหรับออกแบบ Prompt ให้ครบองค์ประกอบ"}, {"q": "คำสั่งใดเหมาะกับ Gemini/Workspace มากที่สุด?", "choices": ["เขียนเมล", "เขียนเมลถึงหัวหน้าฝ่ายคุณภาพ สรุป action items จากประชุม ให้สุภาพ กระชับ และมี deadline", "เมล ๆ", "ทำให้ดี"], "answer": 1, "explain": "คำสั่งที่ดีมีผู้รับสาร บริบท รูปแบบ และโทน"}], "cards": [{"front": "LLM", "back": "Large Language Model: โมเดลภาษาที่สร้าง/วิเคราะห์ข้อความจาก pattern และบริบท"}, {"front": "Hallucination", "back": "คำตอบที่ดูน่าเชื่อถือแต่ไม่ถูกต้องหรือไม่มีหลักฐานเพียงพอ"}, {"front": "Context", "back": "ข้อมูลพื้นหลังที่ให้ AI เข้าใจสถานการณ์ งาน ผู้รับสาร และข้อจำกัด"}, {"front": "Delimiter", "back": "เครื่องหมายคั่น เช่น ``` หรือ <document> เพื่อแยกคำสั่งกับข้อมูล"}, {"front": "Few-shot", "back": "การให้ตัวอย่างคำตอบก่อน เพื่อให้ AI ทำตามรูปแบบ"}, {"front": "Prompt Chain", "back": "การแยกงานใหญ่เป็นหลาย Prompt ต่อเนื่องกัน"}], "examples": [{"domain": "งานเอกสาร", "bad": "ช่วยเขียนรายงาน", "good": "คุณคือเลขานุการคณะกรรมการคุณภาพ ช่วยร่างรายงานประชุม 1 หน้า จาก notes ด้านล่าง แบ่งเป็น สรุปประเด็น / มติ / ผู้รับผิดชอบ / deadline ใช้ภาษาราชการ กระชับ"}, {"domain": "งานวิจัย", "bad": "ช่วยเขียนบทความวิจัย", "good": "คุณคือ corresponding author วารสาร Q1 ช่วยปรับ Introduction จากข้อความนี้ ให้มี research gap ชัดเจน ใช้ academic tone และเสนอ 3 เวอร์ชัน: concise, balanced, high-impact"}, {"domain": "งานคลินิก", "bad": "อธิบายโรคนี้ให้คนไข้", "good": "อธิบายภาวะครรภ์เสี่ยงสูงให้หญิงตั้งครรภ์และครอบครัวเข้าใจง่าย ระดับ ม.6 แบ่งเป็น สาเหตุ / สัญญาณอันตราย / ควรมาตรวจเมื่อไร / สิ่งที่ต้องทำที่บ้าน"}, {"domain": "Dashboard", "bad": "วิเคราะห์ข้อมูลนี้", "good": "วิเคราะห์ตาราง KPI นี้ในฐานะ hospital quality analyst สรุป 5 insight, 3 root causes ที่เป็นไปได้, 5 action items และ chart ที่ควรสร้าง"}, {"domain": "Learning", "bad": "สอน Prompt Engineering", "good": "สอน Prompt Engineering ให้ผู้เริ่มต้นแบบ interactive 4 โมดูล มีเป้าหมายการเรียนรู้ กิจกรรมฝึก prompt, quiz, rubric และ homework สำหรับใช้งานจริง"}], "sources": [{"title": "CBTU: Basic Prompt Engineering (2026)", "desc": "โครงสร้างคอร์ส 4 บท: AI/LLM, ข้อจำกัดของ LLM, เทคนิค Prompt, Gemini AI", "url": "https://cbtumu.net/courses/basicpromptengineering2026/"}, {"title": "OpenAI Help: Prompt engineering best practices for ChatGPT", "desc": "แนวทาง clear/specific, context, iterative refinement และ tone", "url": "https://help.openai.com/en/articles/10032626-prompt-engineering-best-practices-for-chatgpt"}, {"title": "Google Workspace Learning Center: Tips to write prompts for Gemini", "desc": "ใช้ภาษาธรรมชาติ ชัดเจน กระชับ ให้บริบท ใช้ keyword และแยกงานซับซ้อน", "url": "https://support.google.com/a/users/answer/14200040?hl=en"}, {"title": "Google Cloud: Vertex AI Prompt Booklet", "desc": "Prompt workflow, prompt refinement, multimodal prompting และ long context", "url": "https://cloud.google.com/resources/vertex-ai-prompt-booklet-campaign-page"}]};
+const state = {
+  activeModule: localStorage.getItem('pe_activeModule') || 'm1',
+  done: JSON.parse(localStorage.getItem('pe_done') || '{}'),
+  quiz: JSON.parse(localStorage.getItem('pe_quiz') || '{}'),
+  cardIndex: 0,
+  cardBack: false,
+  activeExample: 0
+};
+
+const $ = (id) => document.getElementById(id);
+
+function save() {
+  localStorage.setItem('pe_activeModule', state.activeModule);
+  localStorage.setItem('pe_done', JSON.stringify(state.done));
+  localStorage.setItem('pe_quiz', JSON.stringify(state.quiz));
+}
+
+function totalTasks() {
+  return APP.modules.reduce((sum, m) => sum + m.checklist.length, 0);
+}
+
+function doneTasks() {
+  return Object.values(state.done).filter(Boolean).length;
+}
+
+function updateProgress() {
+  const pct = Math.round(doneTasks() / totalTasks() * 100);
+  $('progressText').textContent = pct + '%';
+  $('progressBar').style.width = pct + '%';
+  $('doneCount').textContent = doneTasks();
+  const score = Object.keys(state.quiz).reduce((s, k) => s + (state.quiz[k] === APP.quiz[k]?.answer ? 1 : 0), 0);
+  $('scoreBox').textContent = score;
+  $('quizScoreText').textContent = score + '/' + APP.quiz.length;
+}
+
+function renderTabs() {
+  $('moduleTabs').innerHTML = APP.modules.map((m, i) => `
+    <button onclick="setModule('${m.id}')" class="px-4 py-2 rounded-xl font-bold whitespace-nowrap ${state.activeModule===m.id ? 'tab-active' : 'bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700'}">
+      ${i+1}. ${m.title.replace('บทที่ '+(i+1)+': ','')}
+    </button>
+  `).join('');
+}
+
+function setModule(id) {
+  state.activeModule = id;
+  save();
+  renderTabs();
+  renderModule();
+}
+
+function renderModule() {
+  const m = APP.modules.find(x => x.id === state.activeModule) || APP.modules[0];
+  $('moduleView').innerHTML = `
+    <div class="grid lg:grid-cols-[.75fr_1.25fr] gap-7">
+      <div>
+        <div class="rounded-[1.5rem] bg-gradient-to-br ${m.color} text-white p-6 shadow-glow">
+          <div class="text-sm font-bold opacity-90">${m.level} • ${m.duration}</div>
+          <h3 class="mt-3 text-3xl font-black">${m.title}</h3>
+          <p class="mt-2 opacity-95">${m.subtitle}</p>
+        </div>
+        <div class="mt-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-100 dark:border-slate-800 p-5">
+          <h4 class="font-black text-lg">Learning Objectives</h4>
+          <ul class="mt-3 space-y-2 text-sm leading-7 text-slate-600 dark:text-slate-300">
+            ${m.objectives.map(o => `<li class="flex gap-2"><span>✅</span><span>${o}</span></li>`).join('')}
+          </ul>
+        </div>
+        <div class="mt-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-100 dark:border-slate-800 p-5">
+          <h4 class="font-black text-lg">Checklist</h4>
+          <div class="mt-3 space-y-2">
+            ${m.checklist.map((c, idx) => {
+              const key = m.id + '_' + idx;
+              return `<label class="flex items-start gap-3 text-sm leading-6 p-3 rounded-xl hover:bg-slate-50 dark:hover:bg-slate-800 cursor-pointer">
+                <input type="checkbox" class="mt-1 h-4 w-4" ${state.done[key] ? 'checked' : ''} onchange="toggleDone('${key}', this.checked)">
+                <span>${c}</span>
+              </label>`;
+            }).join('')}
+          </div>
+        </div>
+      </div>
+      <div>
+        <div class="grid gap-4">
+          ${m.lessons.map((l, idx) => `
+            <article class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-100 dark:border-slate-800 p-5 card-hover">
+              <div class="flex items-start gap-3">
+                <div class="h-9 w-9 rounded-xl bg-slate-100 dark:bg-slate-800 grid place-items-center font-black">${idx+1}</div>
+                <div>
+                  <h4 class="font-black text-lg">${l.heading}</h4>
+                  <p class="mt-2 text-slate-600 dark:text-slate-300 leading-7">${l.body}</p>
+                  <pre class="mt-4 whitespace-pre-wrap rounded-2xl bg-slate-100 dark:bg-slate-950 p-4 text-sm mono overflow-auto">${l.example}</pre>
+                </div>
+              </div>
+            </article>
+          `).join('')}
+        </div>
+        <div class="mt-5 rounded-2xl bg-gradient-to-br from-slate-900 to-slate-800 text-white p-5">
+          <p class="text-sm font-bold text-blue-200">HANDS-ON LAB</p>
+          <h4 class="mt-1 text-2xl font-black">${m.lab.title}</h4>
+          <p class="mt-2 leading-7 text-slate-200">${m.lab.challenge}</p>
+          <pre class="mt-4 whitespace-pre-wrap rounded-2xl bg-white/10 p-4 text-sm mono overflow-auto">${m.lab.starter}</pre>
+          <button onclick="copyText(`${m.lab.starter.replaceAll('`','\`')}`)" class="no-print mt-4 rounded-xl bg-white text-slate-900 px-4 py-2 font-bold">Copy Lab Prompt</button>
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+function toggleDone(key, val) {
+  state.done[key] = val;
+  save();
+  updateProgress();
+}
+
+function buildPrompt() {
+  const role = $('roleInput').value.trim() || '[ระบุบทบาท]';
+  const task = $('taskInput').value.trim() || '[ระบุงาน]';
+  const context = $('contextInput').value.trim() || '[ระบุบริบท]';
+  const format = $('formatInput').value.trim() || '[ระบุรูปแบบผลลัพธ์]';
+  const evalText = $('evalInput').value.trim() || '[ระบุเกณฑ์คุณภาพ]';
+  const prompt = `คุณคือ ${role}
+
+งานของคุณคือ:
+${task}
+
+บริบท:
+${context}
+
+โปรดตอบในรูปแบบ:
+${format}
+
+เกณฑ์คุณภาพของคำตอบ:
+${evalText}
+
+ข้อกำกับสำคัญ:
+- ถ้าข้อมูลไม่พอ ห้ามเดา ให้ระบุข้อมูลที่ต้องการเพิ่ม
+- แยก “ข้อเท็จจริง / ข้อสันนิษฐาน / ข้อเสนอแนะ” เมื่อเหมาะสม
+- ตรวจทานคำตอบก่อนส่ง และระบุข้อควรระวังหรือจุดที่ควร verify เพิ่ม`;
+  $('promptOutput').textContent = prompt;
+}
+
+function copyText(text) {
+  navigator.clipboard.writeText(text).then(() => alert('คัดลอกแล้ว'));
+}
+
+function renderExamples() {
+  $('exampleTabs').innerHTML = APP.examples.map((ex, i) => `
+    <button onclick="setExample(${i})" class="px-4 py-2 rounded-xl font-bold whitespace-nowrap ${state.activeExample===i ? 'tab-active' : 'bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700'}">${ex.domain}</button>
+  `).join('');
+  const ex = APP.examples[state.activeExample];
+  $('exampleView').innerHTML = `
+    <div class="grid lg:grid-cols-2 gap-4">
+      <div class="rounded-2xl bg-red-50 dark:bg-red-950/30 border border-red-200 dark:border-red-900 p-5">
+        <div class="text-sm font-black text-red-600 dark:text-red-300">ก่อนปรับ</div>
+        <pre class="mt-3 whitespace-pre-wrap text-lg font-bold">${ex.bad}</pre>
+      </div>
+      <div class="rounded-2xl bg-emerald-50 dark:bg-emerald-950/30 border border-emerald-200 dark:border-emerald-900 p-5">
+        <div class="flex items-center justify-between gap-3">
+          <div class="text-sm font-black text-emerald-700 dark:text-emerald-300">หลังปรับ</div>
+          <button onclick="copyText(`${ex.good.replaceAll('`','\`')}`)" class="no-print rounded-lg bg-emerald-600 text-white px-3 py-1.5 text-sm font-bold">Copy</button>
+        </div>
+        <pre class="mt-3 whitespace-pre-wrap text-sm leading-7 mono">${ex.good}</pre>
+      </div>
+    </div>
+  `;
+}
+
+function setExample(i) {
+  state.activeExample = i;
+  renderExamples();
+}
+
+function renderQuiz() {
+  $('quizBox').innerHTML = APP.quiz.map((item, idx) => {
+    const chosen = state.quiz[idx];
+    const answered = chosen !== undefined;
+    return `<div class="mb-5 last:mb-0 rounded-2xl bg-white dark:bg-slate-900 border border-slate-100 dark:border-slate-800 p-5">
+      <div class="font-black">${idx+1}) ${item.q}</div>
+      <div class="mt-3 grid gap-2">
+        ${item.choices.map((c, ci) => {
+          let cls = 'border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800';
+          if (answered && ci === item.answer) cls = 'border-emerald-400 bg-emerald-50 dark:bg-emerald-950/40';
+          if (answered && ci === chosen && ci !== item.answer) cls = 'border-red-400 bg-red-50 dark:bg-red-950/40';
+          return `<button onclick="answerQuiz(${idx},${ci})" class="text-left rounded-xl border ${cls} px-4 py-3 text-sm">${c}</button>`;
+        }).join('')}
+      </div>
+      ${answered ? `<div class="mt-3 text-sm leading-7 rounded-xl bg-slate-50 dark:bg-slate-950 p-3"><b>เฉลย:</b> ${item.explain}</div>` : ''}
+    </div>`;
+  }).join('');
+  updateProgress();
+}
+
+function answerQuiz(idx, choice) {
+  state.quiz[idx] = choice;
+  save();
+  renderQuiz();
+}
+
+function resetQuiz() {
+  state.quiz = {};
+  save();
+  renderQuiz();
+}
+
+function renderCard() {
+  const card = APP.cards[state.cardIndex];
+  $('cardText').textContent = state.cardBack ? card.back : card.front;
+  $('cardIndex').textContent = (state.cardIndex + 1) + ' / ' + APP.cards.length;
+}
+
+function nextCard(delta) {
+  state.cardIndex = (state.cardIndex + delta + APP.cards.length) % APP.cards.length;
+  state.cardBack = false;
+  renderCard();
+}
+
+function renderSources() {
+  $('sourceList').innerHTML = APP.sources.map(s => `
+    <a href="${s.url}" target="_blank" rel="noopener" class="block rounded-2xl bg-white dark:bg-slate-900 border border-slate-100 dark:border-slate-800 p-5 card-hover">
+      <div class="font-black">${s.title}</div>
+      <p class="mt-2 text-sm text-slate-600 dark:text-slate-300 leading-7">${s.desc}</p>
+      <div class="mt-3 text-sm font-bold text-blue-600 dark:text-blue-300">เปิดแหล่งอ้างอิง ↗</div>
+    </a>
+  `).join('');
+}
+
+function exportPlan() {
+  const score = Object.keys(state.quiz).reduce((s, k) => s + (state.quiz[k] === APP.quiz[k]?.answer ? 1 : 0), 0);
+  const text = `Basic Prompt Engineering 2026 - Learning Progress
+Date: ${new Date().toLocaleString('th-TH')}
+Progress: ${Math.round(doneTasks()/totalTasks()*100)}%
+Done tasks: ${doneTasks()}/${totalTasks()}
+Quiz score: ${score}/${APP.quiz.length}
+
+Next actions:
+1. ทบทวนบทที่ยังไม่ได้ติ๊ก checklist
+2. ทดลอง Prompt Builder กับงานจริง 3 งาน
+3. ใช้ Reviewer mode ตรวจคำตอบ AI ทุกครั้งในงานสำคัญ
+4. สร้าง Prompt Library ส่วนตัว`;
+  const blob = new Blob([text], {type:'text/plain;charset=utf-8'});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = 'prompt-engineering-progress.txt';
+  a.click();
+  URL.revokeObjectURL(url);
+}
+
+function initTheme() {
+  const saved = localStorage.getItem('pe_theme');
+  if (saved === 'dark' || (!saved && window.matchMedia('(prefers-color-scheme: dark)').matches)) document.documentElement.classList.add('dark');
+  $('themeBtn').textContent = document.documentElement.classList.contains('dark') ? '☀️' : '🌙';
+}
+
+document.addEventListener('DOMContentLoaded', () => {
+  initTheme();
+  renderTabs();
+  renderModule();
+  renderExamples();
+  renderQuiz();
+  renderCard();
+  renderSources();
+  updateProgress();
+  ['roleInput','taskInput','contextInput','formatInput','evalInput'].forEach(id => $(id).addEventListener('input', buildPrompt));
+  $('roleInput').value = 'ผู้เชี่ยวชาญ Prompt Engineering และอาจารย์มหาวิทยาลัย';
+  $('taskInput').value = 'ออกแบบบทเรียน Prompt Engineering สำหรับผู้เริ่มต้น';
+  $('contextInput').value = 'ผู้เรียนเป็นบุคลากรทั่วไป ต้องการใช้ ChatGPT/Gemini เพื่อทำงานเอกสาร วิเคราะห์ข้อมูล และเรียนรู้ด้วยตนเอง';
+  $('formatInput').value = 'แผนสอน 4 โมดูล พร้อมตัวอย่าง Prompt, แบบฝึก และ Quiz';
+  $('evalInput').value = 'ต้องเข้าใจง่าย ใช้ได้จริง มีข้อควรระวังเรื่องความถูกต้องและความเป็นส่วนตัว';
+  buildPrompt();
+  $('copyPromptBtn').addEventListener('click', () => copyText($('promptOutput').textContent));
+  $('resetBtn').addEventListener('click', () => {
+    if(confirm('ต้องการรีเซ็ตความคืบหน้าทั้งหมดหรือไม่?')) {
+      state.done = {};
+      state.quiz = {};
+      save();
+      renderModule(); renderQuiz(); updateProgress();
+    }
+  });
+  $('exportBtn').addEventListener('click', exportPlan);
+  $('resetQuizBtn').addEventListener('click', resetQuiz);
+  $('flashcard').addEventListener('click', () => { state.cardBack = !state.cardBack; renderCard(); });
+  $('prevCard').addEventListener('click', () => nextCard(-1));
+  $('nextCard').addEventListener('click', () => nextCard(1));
+  $('themeBtn').addEventListener('click', () => {
+    document.documentElement.classList.toggle('dark');
+    const dark = document.documentElement.classList.contains('dark');
+    localStorage.setItem('pe_theme', dark ? 'dark' : 'light');
+    $('themeBtn').textContent = dark ? '☀️' : '🌙';
+  });
+});
+</script>
+</body>
+</html>
